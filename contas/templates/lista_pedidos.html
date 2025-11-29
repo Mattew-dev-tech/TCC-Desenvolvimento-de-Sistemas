@@ -1,0 +1,108 @@
+{% extends 'contas/base.html' %}
+{% load static %}
+
+{% block title %}Meus Pedidos{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(to bottom right, #00aaff, #0066ff);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .container {
+        background: white;
+        width: 90%;
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 25px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: center;
+    }
+
+    th {
+        background-color: #007bff;
+        color: white;
+    }
+
+    tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .status {
+        font-weight: bold;
+        border-radius: 8px;
+        padding: 5px 10px;
+    }
+
+    .pendente { background-color: #ffc107; color: #000; }
+    .concluido { background-color: #28a745; color: white; }
+    .cancelado { background-color: #dc3545; color: white; }
+
+    .voltar {
+        display: inline-block;
+        margin-top: 20px;
+        background: #6c757d;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .voltar:hover {
+        background: #5a6268;
+    }
+</style>
+
+<div class="container">
+    <h2>📦 Meus Pedidos</h2>
+
+    {% if pedidos %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Data</th>
+                <th>Total (R$)</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pedido in pedidos %}
+            <tr>
+                <td>#{{ pedido.id }}</td>
+                <td>{{ pedido.data_pedido|date:"d/m/Y H:i" }}</td>
+                <td>{{ pedido.total }}</td>
+                <td>
+                    <span class="status {% if pedido.status == 'PENDENTE' %}pendente{% elif pedido.status == 'CONCLUIDO' %}concluido{% else %}cancelado{% endif %}">
+                        {{ pedido.get_status_display }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="text-align:center; color:#555;">Nenhum pedido encontrado.</p>
+    {% endif %}
+
+    <a href="{% url 'painel' %}" class="voltar">⬅ Voltar</a>
+</div>
+{% endblock %}

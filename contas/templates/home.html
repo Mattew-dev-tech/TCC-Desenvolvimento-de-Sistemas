@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Loja de Roupas</title>
+    {% load static %}
+    <style>
+        body{
+            background-image: url('../Static/media/home.png');
+            background-size: cover;
+            gap: 10px;
+            
+        }
+        header { background: #221eff; color: white; padding: 20px; text-align: center; }
+        .container { text-align: center; margin-top: 50px; }
+        a.btn { display: inline-block; margin: 10px; padding: 12px 25px;
+                background: #1e90ff; color: white; text-decoration: none; border-radius: 8px; }
+        a.btn:hover { background: #4682b4; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Bem-vindo à Loja de Roupas</h1> 
+    </header>
+
+    <div class="container">
+        <a href="{% url 'login' %}" class="btn">Login</a>
+        <a href="{% url 'cadastro' %}" class="btn">Cadastrar</a>
+    </div>
+</body>
+</html>

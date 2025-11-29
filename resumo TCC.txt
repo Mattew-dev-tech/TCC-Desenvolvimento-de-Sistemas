@@ -1,0 +1,11 @@
+RESUMO
+
+Este Trabalho de Conclusão de Curso tem como objetivo desenvolver um sistema de gestão de estoque para uma loja de roupas, com o intuito de facilitar o controle de produtos, entradas e saídas, e melhorar a organização geral do estoque. O projeto foi desenvolvido utilizando a linguagem de programação Python e o framework Django, que permitem a criação de aplicações web de forma prática e segura. O sistema possibilita o cadastro de produtos, fornecedores e categorias, além do registro de movimentações de estoque e geração de relatórios para apoio na tomada de decisões. Durante o desenvolvimento, foram aplicados conceitos de banco de dados, programação web e boas práticas de usabilidade, buscando oferecer uma ferramenta simples, funcional e acessível. Os resultados mostraram que o uso de tecnologias digitais pode tornar o processo de gestão de estoque mais eficiente, reduzindo erros manuais e melhorando o controle sobre os produtos disponíveis. Conclui-se que o sistema proposto atende às necessidades de uma loja de roupas de pequeno porte, contribuindo para a modernização e automação das atividades administrativas.
+
+Palavras-chave: Gestão de estoque. Loja de roupas. Python. Django. Sistema web.
+
+ABSTRACT
+
+This Final Paper aims to develop an inventory management system for a clothing store in order to facilitate product control, incoming and outgoing stock records, and improve overall organization. The project was developed using the Python programming language and the Django framework, which allow the creation of web applications in a practical and secure way. The system enables the registration of products, suppliers, and categories, as well as the recording of stock movements and the generation of reports to support decision-making. During development, concepts of database design, web programming, and usability best practices were applied to provide a simple, functional, and accessible tool. The results showed that the use of digital technologies can make the stock management process more efficient, reducing manual errors and improving control over available products. It is concluded that the proposed system meets the needs of a small clothing store, contributing to the modernization and automation of administrative activities.
+
+Keywords: Inventory management. Clothing store. Python. Django. Web system.
