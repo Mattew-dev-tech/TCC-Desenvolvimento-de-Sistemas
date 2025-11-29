@@ -23,7 +23,7 @@ class Pedido(models.Model):
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
     # 👇 Aqui está a linha que tu vai ajustar:
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='CONCLUIDO')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDENTE')
 
     def __str__(self):
         return f"Pedido #{self.id} - {self.usuario.username}"
@@ -33,6 +33,7 @@ class ItemPedido(models.Model):
     pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='itens')
     roupa = models.ForeignKey(Roupa, on_delete=models.CASCADE)
     quantidade = models.PositiveIntegerField()
+    valorUnitario = models.DecimalField(max_digits=10, decimal_places=2,default=0)
 
     def __str__(self):
         return f"{self.quantidade}x {self.roupa.nome}"

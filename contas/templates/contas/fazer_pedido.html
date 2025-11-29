@@ -1,85 +1,173 @@
 {% extends 'contas/base.html' %}
-{% load static %}
-
 {% block title %}Fazer Pedido - Loja de Roupas{% endblock %}
 
 {% block content %}
 <style>
-    body {
-        background: linear-gradient(to bottom right, #0066ff, #0066ff);
-        font-family: 'Segoe UI', sans-serif;
-    }
+body {
+    background: linear-gradient(#F5F6FA, #0066ff);
+    font-family: "Inter", sans-serif;
+    margin: 0;
+    padding: 0;
+}
 
-    .container {
-        background: #fff;
-        padding: 25px;
-        border-radius: 12px;
-        box-shadow: 0 5px 25px rgba(0,0,0,0.15);
-        width: 400px;
-        margin: 40px auto;
-    }
+.container {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    width: 650px;
+    margin: 40px auto;
+    border-top: 6px solid #3C40C6;
+}
 
-    h2 {
-        text-align: center;
-        color: #222;
-    }
+h2 {
+    text-align: center;
+    color: #0A3D62;
+    font-weight: 700;
+    font-size: 2rem;
+}
 
-    form {
-        margin-top: 15px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
+form {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
 
-    select, input {
-        padding: 6px;
-        border-radius: 6px;
-        border: 1px solid #ccc;
-    }
+select, input {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+}
 
-    button {
-        margin-top: 10px;
-        padding: 8px 14px;
-        border: none;
-        border-radius: 6px;
-        font-weight: bold;
-        cursor: pointer;
-    }
+select:focus, input:focus {
+    border-color: #3C40C6;
+    box-shadow: 0 0 8px rgba(60,64,198,0.35);
+    outline: none;
+}
 
-    .adicionar { background-color: #28a745; color: white; }
-    .confirmar { background-color: #007bff; color: white; }
-    .limpar { background-color: #dc3545; color: white; }
-    .voltar { background-color: #6c757d; color: white; }
+button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.25s;
+    font-size: 1rem;
+}
 
-    table {
-        width: 100%;
-        margin-top: 20px;
-        border-collapse: collapse;
-    }
+.adicionar {
+    background-color: #3C40C6;
+    color: white;
+}
+.adicionar:hover { background-color: #182C61; }
 
-    th, td {
-        padding: 8px;
-        border-bottom: 1px solid #ddd;
-        text-align: left;
-    }
+.confirmar {
+    background-color: #0A3D62;
+    color: white;
+}
+.confirmar:hover { background-color: #062237; }
 
-    tfoot {
-        font-weight: bold;
-    }
-    .voltar {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 10px 20px;
-            background-color: #0066ff;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-        }
+.limpar {
+    background-color: #dc3545;
+    color: white;
+}
+.limpar:hover { background-color: #a71d2a; }
+
+.voltar {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 12px 20px;
+    background-color: #3C40C6;
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: bold;
+    text-align: center;
+}
+.voltar:hover { background-color: #182C61; }
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+th {
+    background: #F5F6FA;
+    color: #0A3D62;
+    font-weight: 700;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+tfoot {
+    font-weight: bold;
+    background: #F5F6FA;
+}
+
+.quantity-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quantity-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background-color: #3C40C6;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s;
+}
+.quantity-btn:hover { background-color: #182C61; }
+
+.quantity-number {
+    padding: 0 8px;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.remove-btn {
+    background-color: #dc3545;
+    color: white;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    padding: 6px 10px;
+    transition: 0.2s;
+}
+.remove-btn:hover { background-color: #a71d2a; }
+
+.img-item {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-right: 10px;
+    border: 2px solid #eee;
+}
 </style>
+
 
 <div class="container">
     <h2>🛒 Fazer novo pedido</h2>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div style="background:#d4edda;padding:10px;border-radius:6px;margin-bottom:10px;">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     <form method="POST">
         {% csrf_token %}
@@ -105,6 +193,7 @@
                     <th>Roupa</th>
                     <th>Qtd</th>
                     <th>Preço</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -112,27 +201,44 @@
                 <tr>
                     <td>
                         {% if item.imagem %}
-                            <img src="{{ item.imagem }}" 
-                                 style="width:45px; height:45px; object-fit:cover; border-radius:6px; margin-right:8px;">
+                            <img src="{{ item.imagem }}" class="img-item">
                         {% endif %}
                         {{ item.nome }}
                     </td>
-                    
-                    <!-- <td>{{ item.nome }}</td> -->
-                    <td>{{ item.quantidade }}</td>
-                    <td>R$ {{ item.preco }}</td>
+                    <td>
+                        <div class="quantity-container">
+                            <!-- Diminuir -->
+                            <form method="POST" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" name="menos" value="{{ item.id }}" class="quantity-btn">-</button>
+                            </form>
+                            <span class="quantity-number">{{ item.quantidade }}</span>
+                            <!-- Aumentar -->
+                            <form method="POST" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" name="mais" value="{{ item.id }}" class="quantity-btn">+</button>
+                            </form>
+                        </div>
+                    </td>
+                    <td>R$ {{ item.preco|floatformat:2 }}</td>
+                    <td>
+                        <form method="POST" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" name="remover" value="{{ item.id }}" class="remove-btn">🗑️</button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
             <tfoot>
                 <tr>
                     <td colspan="2">Total:</td>
-                    <td>R$ {{ total }}</td>
+                    <td>R$ {{ total|floatformat:2 }}</td>
+                    <td></td>
                 </tr>
             </tfoot>
         </table>
 
-        <!-- Novo formulário só para os botões de ação -->
         <form method="POST" style="margin-top:15px; display:flex; gap:10px;">
             {% csrf_token %}
             <button type="submit" name="limpar" class="limpar">🗑️ Limpar carrinho</button>
@@ -144,4 +250,5 @@
         <a class="voltar" href="{% url 'painel' %}">⬅ Voltar ao painel</a>
     {% endif %}
 </div>
+
 {% endblock %}

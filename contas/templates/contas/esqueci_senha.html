@@ -3,49 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <title>Esqueceu a Senha</title>
-    {% load static %}
+
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #0066ff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            width: 300px;
-        }
-        input[type="email"], button {
-            width: 100%;
-            padding: 10px;
-            margin-top: 10px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-        }
-        button {
-            background: #007bff;
-            color: white;
-            cursor: pointer;
-        }
-        button:hover {
-            background: #0056b3;
-        }
-        .voltar {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 10px 20px;
-            background-color: #4a63e7;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-        }
-    </style>
+    body {
+        background: linear-gradient(#F5F6FA, #0066ff);
+        font-family: 'Poppins', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        padding: 10px;
+    }
+
+    .container {
+        background: #0A192F;
+        padding: 35px;
+        width: 360px;
+        border-radius: 18px;
+        box-shadow: 0 25px 55px rgba(0,0,0,0.6);
+        border: 1px solid rgba(100,255,218,0.15);
+        text-align: center;
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+        color: #64FFDA;
+        margin-bottom: 18px;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    input[type="email"] {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.15);
+        margin-top: 12px;
+        background: rgba(255,255,255,0.08);
+        font-size: 15px;
+        color: #E6F1FF;
+        outline: none;
+        transition: 0.25s;
+    }
+
+    input[type="email"]:focus {
+        border-color: #64FFDA;
+        box-shadow: 0 0 10px rgba(100,255,218,0.45);
+        background: rgba(255,255,255,0.12);
+    }
+
+    button {
+        width: 100%;
+        padding: 13px;
+        margin-top: 18px;
+        border: none;
+        border-radius: 12px;
+        background: #64FFDA;
+        color: #0A192F;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #49dcb8;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(100,255,218,0.4);
+    }
+
+    .voltar {
+        display: block;
+        margin-top: 22px;
+        padding: 10px;
+        background: transparent;
+        border: 1px solid #64FFDA;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: bold;
+        color: #64FFDA;
+        transition: 0.3s;
+    }
+
+    .voltar:hover {
+        background: #64FFDA;
+        color: #0A192F;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(100,255,218,0.4);
+    }
+</style>
+
+
 </head>
 <body>
     <div class="container">

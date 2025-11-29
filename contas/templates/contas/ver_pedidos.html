@@ -1,271 +1,315 @@
 {% extends 'contas/base.html' %}
 {% load static %}
-
+{% load custom_filters %}
 {% block title %}Meus Pedidos{% endblock %}
 
 {% block content %}
 <style>
     body {
-        background: linear-gradient(to bottom right, #0066ff, #0066ff);
-        color: #fff;
+        background: linear-gradient(#F8F9FA, #0066ff); /* Azul escuro elegante */
         font-family: 'Poppins', sans-serif;
-        min-height: 100vh;
         margin: 0;
         padding: 0;
+        color: #E6F1FF;
     }
 
-    .container {
+    .container-pedidos {
         max-width: 900px;
         margin: 40px auto;
-        background: rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(10px);
-        padding: 30px;
+        background: #112240;
+        padding: 40px;
         border-radius: 20px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+        border: 1px solid rgba(100,255,218,0.1);
     }
 
     h2 {
         font-size: 2rem;
         font-weight: 600;
-        margin-bottom: 20px;
-        color: #fff;
+        color: #64FFDA;
+        margin-bottom: 25px;
         display: flex;
         align-items: center;
         gap: 10px;
     }
 
-    /* ===== ALERTAS ===== */
+    /* ALERTAS */
     .messages {
         margin-bottom: 20px;
     }
+
     .alert {
-        padding: 12px 15px;
-        border-radius: 8px;
-        font-weight: 600;
-        margin-bottom: 10px;
-        text-align: center;
-        animation: fadeIn 0.4s ease-in-out;
-        transition: opacity 0.5s ease;
-    }
-    .alert-success {
-        background-color: rgba(76, 175, 80, 0.9);
-        color: #fff;
-    }
-    .alert-error {
-        background-color: rgba(231, 76, 60, 0.9);
-        color: #fff;
-    }
-    .alert-warning {
-        background-color: rgba(255, 193, 7, 0.9);
-        color: #000;
-    }
-    @keyframes fadeIn {
-        from {opacity: 0; transform: translateY(-10px);}
-        to {opacity: 1; transform: translateY(0);}
-    }
-
-    /* ===== LISTAGEM DE PEDIDOS ===== */
-    .pedido {
-        background: rgba(255, 255, 255, 0.2);
-        margin-bottom: 15px;
-        padding: 15px 20px;
-        border-radius: 12px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        transition: 0.3s;
-    }
-
-    .pedido:hover {
-        background: rgba(255, 255, 255, 0.3);
-        transform: scale(1.02);
-    }
-
-    .pedido-info {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .pedido-info strong {
-        font-size: 1.1rem;
-        color: #fff;
-    }
-
-    .pedido-status {
-        padding: 6px 12px;
-        border-radius: 8px;
+        padding: 14px;
+        border-radius: 10px;
         font-weight: bold;
-        font-size: 0.9rem;
-        margin-right: 10px;
-    }
-
-    .status-pendente {
-        background-color: #ffcc00;
-        color: #000;
-    }
-
-    .status-concluido {
-        background-color: #4caf50;
-        color: #fff;
-    }
-
-    .status-cancelado {
-        background-color: #ff4444;
-        color: #fff;
-    }
-
-    .no-orders {
         text-align: center;
-        font-size: 1.2rem;
-        color: #f0f0f0;
-        margin-top: 40px;
+        color: #0A192F;
+        background: #64FFDA;
+        animation: fade 0.4s ease-in-out;
     }
+
+    @keyframes fade {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARD DE PEDIDO */
+    .pedido-box {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 25px;
+        border-radius: 18px;
+        margin-bottom: 25px;
+        border: 1px solid rgba(255,255,255,0.07);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        backdrop-filter: blur(6px);
+    }
+
+    .pedido-id {
+        font-size: 20px;
+        font-weight: 600;
+        color: #64FFDA;
+        margin-bottom: 10px;
+    }
+
+    .pedido-box p {
+        margin: 4px 0;
+        color: #E6F1FF;
+        font-size: 15px;
+    }
+
+    /* STATUS */
+    .status {
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 13px;
+        display: inline-block;
+        margin-top: 10px;
+    }
+
+    .pendente { background: #F6E05E; color: #1A1A1A; }
+    .concluido { background: #38A169; color: white; }
+    .cancelado { background: #E53E3E; color: white; }
+
+    /* ITENS */
+    .itens-pedido { margin: 18px 0; }
+
+    .item {
+        display: flex;
+        align-items: center;
+        background: rgba(255,255,255,0.08);
+        padding: 12px;
+        border-radius: 15px;
+        margin-bottom: 10px;
+        border: 1px solid rgba(255,255,255,0.1);
+        transition: 0.2s;
+    }
+
+    .item:hover {
+        transform: scale(1.02);
+        border-color: rgba(100,255,218,0.4);
+    }
+
+    .item img.thumb {
+        width: 65px;
+        height: 65px;
+        border-radius: 10px;
+        object-fit: cover;
+        margin-right: 15px;
+        border: 2px solid rgba(100,255,218,0.3);
+    }
+
+    .item-info { width: 100%; }
+
+    .item-nome {
+        font-size: 16px;
+        font-weight: 600;
+        color: #64FFDA;
+    }
+
+    .item-precos {
+        font-size: 14px;
+        margin-top: 3px;
+        color: #E6F1FF;
+    }
+
+    .subtotal-tag {
+        display: inline-block;
+        margin-top: 6px;
+        background: #0A192F;
+        padding: 4px 10px;
+        border-radius: 6px;
+        color: #64FFDA;
+        border: 1px solid rgba(100,255,218,0.3);
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .total-geral {
+        text-align: right;
+        margin-top: 15px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #64FFDA;
+    }
+
+    /* BOTÕES */
+    .btn {
+        padding: 8px 15px;
+        font-size: 14px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        color: white;
+        transition: 0.25s;
+        margin-right: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn:hover { transform: translateY(-3px); }
+
+    .confirmar { background: #38A169; }
+    .cancelar { background: #D69E2E; }
+    .excluir { background: #E53E3E; }
+
+    /* VOLTAR */
     .btn-voltar {
         display: inline-block;
-        background-color: #fff;
-        color: #0077ff;
-        font-weight: bold;
-        padding: 10px 18px;
-        border-radius: 8px;
-        text-decoration: none;
         margin-top: 25px;
-        transition: 0.3s;
+        background: #64FFDA;
+        color: #0A192F;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        text-decoration: none;
+        transition: 0.2s;
     }
 
     .btn-voltar:hover {
-        background-color: #e8e8e8;
-    }
-
-    .btn-excluir {
-        background: linear-gradient(135deg, #e74c3c, #c0392b);
-        color: white;
-        font-weight: 600;
-        padding: 6px 12px;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.2s ease-in-out;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
-    }
-
-    .btn-excluir:hover {
-        background: linear-gradient(135deg, #c0392b, #962d22);
-        transform: scale(1.05);
-    }
-
-    .btn-confirmar {
-        background: linear-gradient(135deg, #28a745, #218838);
-        color: white;
-        font-weight: 600;
-        padding: 6px 12px;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.2s ease-in-out;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
-        margin-right: 8px;
-    }
-
-    .btn-confirmar:hover {
-        background: linear-gradient(135deg, #218838, #1e7e34);
-        transform: scale(1.05);
-    }
-
-    .btn-cancelar {
-        background: linear-gradient(135deg, #ff9800, #f57c00);
-        color: white;
-        font-weight: 600;
-        padding: 6px 12px;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.2s ease-in-out;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
-        margin-right: 8px;
-    }
-
-    .btn-cancelar:hover {
-        background: linear-gradient(135deg, #f57c00, #e65100);
-        transform: scale(1.05);
+        background: #52e6c9;
+        transform: translateY(-3px);
     }
 </style>
 
-<div class="container">
+
+
+<div class="container-pedidos">
+
     <h2>🛒 Meus Pedidos</h2>
 
     {% if messages %}
         <div class="messages">
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                <div class="alert">{{ message }}</div>
             {% endfor %}
         </div>
     {% endif %}
 
     {% if pedidos %}
-        {% for pedido in pedidos %}
-            <div class="pedido">
-                <div class="pedido-info">
-                    <strong>Pedido #{{ pedido.id }}</strong>
-                    <p>Cliente: {{ pedido.usuario.username }}</p>
-                    <p>Data: {{ pedido.data_pedido|date:"d/m/Y H:i" }}</p>
-                    <p>Total: R$ {{ pedido.total }}</p>
+    {% for pedido in pedidos %}
+
+    <div class="pedido-box">
+    
+        <div class="pedido-id">Pedido #{{ pedido.id }}</div>
+    
+        <p><strong>Cliente:</strong> {{ pedido.usuario.username }}</p>
+        <p><strong>Data:</strong> {{ pedido.data_pedido|date:"d/m/Y H:i" }}</p>
+    
+        <div class="itens-pedido">
+            {% for item in pedido.itens.all %}
+                <div class="item">
+                    <img src="{{ item.roupa.imagem.url }}" class="thumb">
+    
+                    <div class="item-info">
+    
+                        <div class="item-nome">
+                            {{ item.quantidade }}x {{ item.roupa.nome }}
+                        </div>
+    
+                        <div class="item-precos">
+                            Preço: <strong>R$ {{ item.valorUnitario }}</strong><br>
+    
+                            <span class="subtotal-tag">
+                                {{ item.quantidade }} x (R$ {{ item.valorUnitario }})
+                                = <strong>{{ item.quantidade|multiply:item.valorUnitario|moeda }}</strong>
+                            </span>
+                            
+                        </div>
+    
+                    </div>
                 </div>
+            {% endfor %}
+        </div>
+    
+        <p class="total-geral">Total: R$ {{ pedido.total }}</p>
+    
+        <!-- STATUS -->
+        {% if pedido.status == 'PENDENTE' %}
+            <span class="status pendente">PENDENTE</span>
+        {% elif pedido.status == 'CONCLUIDO' %}
+            <span class="status concluido">APROVADO</span>
+        {% else %}
+            <span class="status cancelado">CANCELADO</span>
+        {% endif %}
+    
+        <!-- BOTÕES PARA ADMIN -->
+        {% if request.user.is_superuser %}
+            {% if pedido.status == 'PENDENTE' %}
+    
+                <form action="{% url 'confirmar_pedido' pedido.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn confirmar">✔ Confirmar</button>
+                </form>
+    
+                <form action="{% url 'cancelar_pedido' pedido.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn cancelar">✖ Cancelar</button>
+                </form>
+    
+            {% endif %}
+    
+            <form action="{% url 'excluir_pedido' pedido.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button class="btn excluir">🗑 Excluir</button>
+            </form>
+        {% endif %}
+    
+    </div>
+    
+    {% endfor %}
+    
 
-                <div>
-                    {% if pedido.status == 'CONCLUIDO' %}
-                        <span class="pedido-status status-concluido">CONCLUÍDO</span>
-                    {% elif pedido.status == 'PENDENTE' %}
-                        <span class="pedido-status status-pendente">PENDENTE</span>
-
-                        <form action="{% url 'confirmar_pedido' pedido.id %}" method="post" style="display:inline;" onsubmit="return confirmarPedido();">
-                            {% csrf_token %}
-                            <button type="submit" class="btn-confirmar">✅ Confirmar</button>
-                        </form>
-
-                        
-                        <form action="{% url 'cancelar_pedido' pedido.id %}" method="post" style="display:inline;" onsubmit="return confirmarCancelamento();">
-                            {% csrf_token %}
-                            <button type="submit" class="btn-cancelar">❌ Cancelar</button>
-                        </form>
-
-                    {% else %}
-                        <span class="pedido-status status-cancelado">CANCELADO</span>
-                    {% endif %}
-
-                    <form action="{% url 'excluir_pedido' pedido.id %}" method="post" style="display:inline;" onsubmit="return confirmarExclusao();">
-                        {% csrf_token %}
-                        <button type="submit" class="btn-excluir">🗑️ Excluir</button>
-                    </form>
-                </div>
-            </div>
-        {% endfor %}
     {% else %}
-        <p class="no-orders">Você ainda não fez nenhum pedido.</p>
+        <p style="color:white; font-size:18px;">Nenhum pedido encontrado.</p>
     {% endif %}
 
-    <a href="{% url 'painel' %}" class="btn-voltar">⬅ Voltar ao Painel</a>
+    <a href="{% url 'painel' %}" class="btn-voltar">← Voltar ao Painel</a>
+
 </div>
 
-<script>
-function confirmarExclusao() {
-    return confirm("🗑️ Tem certeza que deseja excluir este pedido?\nEssa ação não poderá ser desfeita.");
-}
 
-function confirmarPedido() {
-    return confirm("✅ Deseja confirmar este pedido?");
-}
+    <script>
+    function confirmarExclusao() {
+        return confirm("🗑️ Tem certeza que deseja excluir este pedido?\nEssa ação não poderá ser desfeita.");
+    }
 
-function confirmarCancelamento() {
-    return confirm("❌ Deseja realmente cancelar este pedido?");
-}
+    function confirmarPedido() {
+        return confirm("✅ Deseja confirmar este pedido?");
+    }
 
+    function confirmarCancelamento() {
+        return confirm("❌ Deseja realmente cancelar este pedido?");
+    }
 
-setTimeout(() => {
-    document.querySelectorAll('.alert').forEach(el => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 500);
-    });
-}, 3000);
-</script>
-{% endblock %}
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(el => {
+            el.style.opacity = '0';
+            setTimeout(() => el.remove(), 500);
+        });
+    }, 3000);
+    </script>
+    {% endblock %}
+

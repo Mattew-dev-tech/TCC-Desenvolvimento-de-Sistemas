@@ -1,155 +1,160 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Roupas Cadastradas</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(120deg, #0066ff, #0066ff);
-            margin: 0;
-            padding: 40px;
-        }
+{% extends 'contas/base.html' %}
+{% load static %}
 
-        .painel {
-            background-color: white;
-            max-width: 800px;
-            margin: auto;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-        }
+{% block title %}Roupas Cadastradas{% endblock %}
 
-        h2 { color: #333; font-size: 26px; text-align: center; margin-bottom: 25px; }
+{% block content %}
 
-        .roupa {
-            background-color: #f9f9f9;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(120deg, #F8F9FA, #0066ff);
+        margin: 0;
+    }
 
-        .roupa img { max-width: 100px; max-height: 100px; border-radius: 8px; object-fit: cover; }
+    .painel {
+        background-color: #FFFFFF;
+        padding: 30px;
+        max-width: 800px;
+        margin: auto;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
 
-        .info { flex: 1; }
-        .info strong { display: inline-block; width: 90px; color: #444; }
+    h2 { color: #0D6EFD; font-weight: 700; border-bottom: 3px solid #0D6EFD; padding-bottom: 6px; text-align: center; margin-bottom: 25px; }
 
-        .acoes {
-            margin-top: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            align-items: flex-end;
-        }
+    .roupa {
+        background-color: #f9f9f9;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
 
-        .botao-editar, .botao-excluir {
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: bold;
-            border: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-        }
+    .roupa img { max-width: 100px; max-height: 100px; border-radius: 8px; object-fit: cover; }
 
-        .botao-editar { background-color: #3F8EF7; color: black; }
-        .botao-editar:hover { background-color: #3F8EF7; }
+    .info { flex: 1; }
+    .info strong { display: inline-block; width: 90px; color: #444; }
 
-        .botao-excluir { background-color: #6C63FF; color: white; }
-        .botao-excluir:hover { background-color: #6C63FF; }
+    .acoes {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-end;
+    }
 
-        .voltar {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 10px 20px;
-            background-color: #4a63e7;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-        }
-        .nenhuma { text-align: center; color: #777; font-style: italic; }
+    .botao-editar, .botao-excluir {
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
 
-        
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0; top: 0;
-            width: 100%; height: 100%;
-            background-color: rgba(0,0,0,0.45);
-            justify-content: center;
-            align-items: center;
-        }
+    .botao-editar { background-color: #3F8EF7; color: black; }
+    .botao-excluir { background-color: #6C63FF; color: white; }
 
-        .modal-conteudo {
-            background: linear-gradient(120deg, #2193b0, #6dd5ed);
-            padding: 22px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 0 18px rgba(0,0,0,0.35);
-            width: 340px;
-            color: white;
-        }
+    .voltar {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 10px 20px;
+        background-color: #4a63e7;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+    }
 
-        .botoes-modal { margin-top: 14px; display: flex; justify-content: space-around; }
-        .botoes-modal button, .botoes-modal a {
-            padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 14px; border: none; cursor: pointer; text-decoration: none;
-        }
-        .botoes-modal button { background: #f0f0f0; color: #222; }
-        .botao-confirmar { background: #ff4757; color: white; }
-        .botao-confirmar:hover { background: #e84118; }
-    </style>
-</head>
-<body>
-    <div class="painel">
-        <h2>Roupas Cadastradas</h2>
+    .nenhuma { text-align: center; color: #777; font-style: italic; }
 
-        {% if roupas %}
-            {% for roupa in roupas %}
-                <div class="roupa">
-                    {% if roupa.imagem %}
-                        <img src="{{ roupa.imagem.url }}" alt="Imagem da roupa">
-                    {% else %}
-                        <img src="https://via.placeholder.com/100" alt="Sem imagem">
-                    {% endif %}
-                    <div class="info">
-                        <div><strong>Nome:</strong> {{ roupa.nome }}</div>
-                        <div><strong>Preço:</strong> R$ {{ roupa.preco }}</div>
-                        <div><strong>Descrição:</strong> {{ roupa.descricao }}</div>
-                    </div>
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.45);
+        justify-content: center;
+        align-items: center;
+    }
 
-                    <div class="acoes">
-                        <a class="botao-editar" href="{% url 'editar_roupa' roupa.id %}">✏️ Editar</a>
-                       
-                        <button type="button" class="botao-excluir" onclick="abrirModal({{ roupa.id }})">🗑️ Excluir</button>
+    .modal-conteudo {
+        background: linear-gradient(120deg, #2193b0, #6dd5ed);
+        padding: 22px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 0 18px rgba(0,0,0,0.35);
+        width: 340px;
+        color: white;
+    }
+</style>
 
-                    </div>
+<div class="painel">
+    <h2>Roupas Cadastradas</h2>
+
+    {% if roupas %}
+        {% for roupa in roupas %}
+            <div class="roupa">
+                {% if roupa.imagem %}
+                    <img src="{{ roupa.imagem.url }}" alt="Imagem da roupa">
+                {% else %}
+                    <img src="https://via.placeholder.com/100" alt="Sem imagem">
+                {% endif %}
+                <div class="info">
+                    <div><strong>Nome:</strong> {{ roupa.nome }}</div>
+                    <div><strong>Preço:</strong> R$ {{ roupa.preco }}</div>
+                    <div><strong>Descrição:</strong> {{ roupa.descricao }}</div>
                 </div>
-            {% endfor %}
-        {% else %}
-            <p class="nenhuma">Nenhuma roupa cadastrada ainda.</p>
-        {% endif %}
 
-        <a class="voltar" href="{% url 'painel' %}">⬅ Voltar ao painel</a>
-    </div>
-
-    
-    <div id="modal-excluir" class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
-        <div class="modal-conteudo">
-            <h3 id="titulo-modal">🗑️ Confirmar exclusão</h3>
-            <p>Tem certeza que deseja excluir esta roupa?</p>
-            <div class="botoes-modal">
-                <button type="button" onclick="fecharModal()">Cancelar</button>
-                <a id="confirmar-exclusao" class="botao-confirmar" href="#">Excluir</a>
+                {% if request.user.is_staff %}
+                <div class="acoes">
+                    <a class="botao-editar" href="{% url 'editar_roupa' roupa.id %}">✏️ Editar</a>
+                    <button type="button" class="botao-excluir" onclick="abrirModal({{ roupa.id }})">
+                        🗑️ Excluir
+                    </button>
+                </div>
+                {% endif %}
             </div>
+        {% endfor %}
+    {% else %}
+        <p class="nenhuma">Nenhuma roupa cadastrada ainda.</p>
+    {% endif %}
+
+    <a class="voltar" href="{% url 'painel' %}">⬅ Voltar ao painel</a>
+</div>
+
+<script>
+    function abrirModal(id) {
+        const modal = document.getElementById('modal-excluir');
+        modal.style.display = 'flex';
+        document.getElementById('confirmar-exclusao').href = `/excluir-roupa/${id}/`;
+    }
+
+    function fecharModal() {
+        const modal = document.getElementById('modal-excluir');
+        modal.style.display = 'none';
+    }
+</script>
+
+<div id="modal-excluir" class="modal">
+    <div class="modal-conteudo">
+        <h3>🗑️ Confirmar exclusão</h3>
+        <p>Tem certeza que deseja excluir esta roupa?</p>
+        <div class="botoes-modal">
+            <button onclick="fecharModal()">Cancelar</button>
+            <a id="confirmar-exclusao" class="botao-confirmar" href="#">Excluir</a>
         </div>
     </div>
+</div>
+
 
     <script>
         function abrirModal(id) {
@@ -178,3 +183,4 @@
     </script>
 </body>
 </html>
+{% endblock %}

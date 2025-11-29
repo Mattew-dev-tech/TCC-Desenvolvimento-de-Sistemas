@@ -16,12 +16,12 @@ from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.views import PasswordResetConfirmView, PasswordResetCompleteView
+from django.shortcuts import get_object_or_404, redirect
 from .models import Roupa
 from .forms import RoupaForm
 from .forms import PedidoForm
 from .forms import ItemPedidoFormSet
 from .models import Pedido, ItemPedido
-from django.shortcuts import get_object_or_404, redirect
 
 @login_required
 def dashboard(request):
@@ -39,43 +39,89 @@ def fazer_pedido(request):
     # Calcula o total do carrinho
     total = sum(Decimal(item['preco']) * item['quantidade'] for item in carrinho)
 
-    # Quando o usuário clica em "Adicionar ao carrinho"
     if request.method == 'POST':
-    # 👉 Botão "Adicionar"
-        roupa_id = request.POST.get('roupa')
-        quantidade = int(request.POST.get('quantidade', 1))
+        if 'adicionar' in request.POST:
+            roupa_id = request.POST.get('roupa')
+            quantidade = int(request.POST.get('quantidade', 1))
 
-        if roupa_id:
-            roupa = Roupa.objects.get(id=roupa_id)
+            if roupa_id:
+                roupa = Roupa.objects.get(id=roupa_id)
 
-            item = {
-                'id': roupa.id,
-                'nome': roupa.nome,
-                'preco': str(roupa.preco),
-                'quantidade': quantidade,
-                'imagem': roupa.imagem.url if roupa.imagem else None,   # 👈 AQUI!!!
-            }
+                # Verifica se já existe no carrinho
+                for item in carrinho:
+                    if item['id'] == roupa.id:
+                        item['quantidade'] += quantidade
+                        break
+                else:
+                    item = {
+                        'id': roupa.id,
+                        'nome': roupa.nome,
+                        'preco': str(roupa.preco),
+                        'quantidade': quantidade,
+                        'imagem': roupa.imagem.url if roupa.imagem else None,
+                    }
+                    carrinho.append(item)
 
-            carrinho.append(item)
+                request.session['carrinho'] = carrinho
+                messages.success(request, f"✅ {roupa.nome} adicionado ao carrinho!")
+                return redirect('fazer_pedido')
+
+        if 'remover' in request.POST:
+            roupa_id = int(request.POST.get('remover'))
+            carrinho = [item for item in carrinho if item['id'] != roupa_id]
             request.session['carrinho'] = carrinho
             return redirect('fazer_pedido')
 
-        # 👉 Botão "Limpar carrinho"
-        elif 'limpar' in request.POST:
+        if 'menos' in request.POST:
+            roupa_id = int(request.POST.get('menos'))
+            for item in carrinho:
+                if item['id'] == roupa_id:
+                    if item['quantidade'] > 1:
+                        item['quantidade'] -= 1
+                    else:
+                        carrinho.remove(item)
+                    break
+            request.session['carrinho'] = carrinho
+            return redirect('fazer_pedido')
+
+        if 'mais' in request.POST:
+            roupa_id = int(request.POST.get('mais'))
+            for item in carrinho:
+                if item['id'] == roupa_id:
+                    item['quantidade'] += 1
+                    break
+            request.session['carrinho'] = carrinho
+            return redirect('fazer_pedido')
+
+        if 'limpar' in request.POST:
             request.session['carrinho'] = []
             return redirect('fazer_pedido')
 
-        # 👉 Botão "Confirmar Pedido"
-        elif 'confirmar' in request.POST:
+        if 'confirmar' in request.POST:
             if carrinho:
+
+        # Criar o pedido
                 pedido = Pedido.objects.create(
-                    usuario=request.user,
-                    total=total,
-                    status='PENDENTE'  # Pode ser alterado pra CONCLUIDO se preferir
-                )
-                # (opcional) limpar carrinho após criar pedido
-                request.session['carrinho'] = []
-                return redirect('lista_pedidos')
+            usuario=request.user,
+            total=total,
+            status='PENDENTE'
+        )
+
+        # Criar os itens do pedido
+        for item in carrinho:
+            ItemPedido.objects.create(
+                pedido=pedido,
+                roupa_id=item['id'],
+                quantidade=item['quantidade'],
+                valorUnitario=item['preco']
+            )
+
+        # Limpar o carrinho
+        request.session['carrinho'] = []
+
+        messages.success(request, "✅ Pedido realizado com sucesso!")
+        return redirect('ver_pedidos')
+
 
     context = {
         'roupas': roupas,
@@ -84,14 +130,16 @@ def fazer_pedido(request):
     }
     return render(request, 'contas/fazer_pedido.html', context)
 
-
 def limpar_carrinho(request):
     request.session['carrinho'] = []
     return redirect('fazer_pedido')
 
 @login_required
 def editar_roupa_view(request, id):
-    roupa = get_object_or_404(Roupa, id=id, usuario=request.user)
+    if request.user.is_superuser:
+        roupa = get_object_or_404(Roupa, id=id)  # admin pode editar qualquer roupa
+    else:
+        roupa = get_object_or_404(Roupa, id=id, usuario=request.user)  # usuário comum só a sua
 
     if request.method == 'POST':
         form = RoupaForm(request.POST, request.FILES, instance=roupa)
@@ -103,13 +151,16 @@ def editar_roupa_view(request, id):
 
     return render(request, 'contas/editar_roupa.html', {
         'form': form,
-        'roupa': roupa  # <- ADICIONADO
+        'roupa': roupa
     })
-
 
 @login_required
 def excluir_roupa_view(request, id):
-    roupa = get_object_or_404(Roupa, id=id, usuario=request.user)
+    if request.user.is_superuser:  # admin pode excluir qualquer roupa
+        roupa = get_object_or_404(Roupa, id=id)
+    else:  # usuários comuns só podem excluir suas próprias roupas
+        roupa = get_object_or_404(Roupa, id=id, usuario=request.user)
+
     roupa.delete()
     return redirect('ver_roupas')
 
@@ -133,7 +184,12 @@ def lista_pedidos(request):
 
 @login_required
 def excluir_pedido(request, pedido_id):
-    pedido = get_object_or_404(Pedido, id=pedido_id, usuario=request.user)
+    # Admin pode excluir qualquer pedido
+    if request.user.is_superuser:
+        pedido = get_object_or_404(Pedido, id=pedido_id)
+    else:
+        # Usuário normal só pode excluir seus próprios pedidos
+        pedido = get_object_or_404(Pedido, id=pedido_id, usuario=request.user)
     
     if request.method == "POST":
         pedido.delete()
@@ -145,7 +201,10 @@ def excluir_pedido(request, pedido_id):
 
 @login_required
 def confirmar_pedido(request, pedido_id):
-    pedido = get_object_or_404(Pedido, id=pedido_id, usuario=request.user)
+    if request.user.is_superuser:
+        pedido = get_object_or_404(Pedido, id=pedido_id)
+    else:
+        pedido = get_object_or_404(Pedido, id=pedido_id, usuario=request.user)
 
     if pedido.status == 'PENDENTE':
         pedido.status = 'CONCLUIDO'
@@ -158,7 +217,10 @@ def confirmar_pedido(request, pedido_id):
 
 @login_required
 def cancelar_pedido(request, pedido_id):
-    pedido = get_object_or_404(Pedido, id=pedido_id, usuario=request.user)
+    if request.user.is_superuser:
+        pedido = get_object_or_404(Pedido, id=pedido_id)
+    else:
+        pedido = get_object_or_404(Pedido, id=pedido_id, usuario=request.user)
 
     if pedido.status == 'PENDENTE':
         pedido.status = 'CANCELADO'
@@ -169,7 +231,6 @@ def cancelar_pedido(request, pedido_id):
 
     return redirect('ver_pedidos')
 
-
 class MinhaPasswordResetConfirmView(PasswordResetConfirmView):
     template_name = 'contas/password_reset_confirm.html'
     success_url = reverse_lazy('senha_redefinida')
@@ -178,10 +239,9 @@ class MinhaPasswordResetCompleteView(PasswordResetCompleteView):
     template_name = 'contas/password_reset_complete.html'
 
 class MinhaPasswordResetView(PasswordResetView):
-    template_name = 'contas/esqueceu_senha.html'  # <-- nome correto do formulário
+    template_name = 'contas/esqueceu_senha.html'
     email_template_name = 'contas/email_reset.html'
     success_url = reverse_lazy('email_enviado')
-
 
 def redefinir_senha(request, uidb64, token):
     if request.method == 'POST':
@@ -212,7 +272,6 @@ def esqueceu_senha(request):
         try:
             user = User.objects.get(email=email)
             token = get_random_string(20)
-            # Aqui você pode salvar o token em um modelo ou session
             link = f"http://127.0.0.1:8000/redefinir-senha/{token}"
 
             send_mail(
@@ -223,7 +282,7 @@ def esqueceu_senha(request):
                 fail_silently=False,
             )
         except User.DoesNotExist:
-            pass  # Não mostra erro para proteger dados
+            pass
 
         return redirect('email_enviado')
 
@@ -248,12 +307,15 @@ def cadastrar_roupa(request):
 
 @login_required
 def ver_roupas_view(request):
-    roupas = Roupa.objects.filter(usuario=request.user)
+    roupas = Roupa.objects.all()
     return render(request, 'contas/ver_roupas.html', {'roupas': roupas})
 
 @login_required
 def ver_pedidos(request):
-    pedidos = Pedido.objects.filter(usuario=request.user)
+    if request.user.is_superuser:
+        pedidos = Pedido.objects.all()
+    else:
+        pedidos = Pedido.objects.filter(usuario=request.user)
     return render(request, 'contas/ver_pedidos.html', {'pedidos': pedidos})
 
 def logout_view(request):
@@ -261,18 +323,25 @@ def logout_view(request):
     return redirect('login')
 
 def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('painel')
+
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
         user = authenticate(request, username=username, password=password)
         if user:
             login(request, user)
-            return redirect('painel')  # ou painel depois
+            return redirect('painel')  
         else:
             messages.error(request, 'Usuário ou senha incorretos.')
+    
     return render(request, 'contas/login.html')
 
 def cadastro_view(request):
+    if request.user.is_authenticated:
+        return redirect('painel')
+
     if request.method == 'POST':
         username = request.POST.get('username')
         email = request.POST.get('email')

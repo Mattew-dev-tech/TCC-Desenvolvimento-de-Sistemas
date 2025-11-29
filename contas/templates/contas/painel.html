@@ -1,79 +1,85 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Painel - Loja de Roupas</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(120deg, #0066ff, #0066ff);
-            margin: 0;
-            padding: 40px;
-        }
 
-        .painel {
-            background-color: white;
-            max-width: 600px;
-            margin: auto;
-            padding: 40px 30px;
-            border-radius: 15px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-            text-align: center;
-        }
+{% extends 'contas/base.html' %}
+{% load static %}
+{% block title %}Painel - Loja de Roupas{% endblock %}
 
-        h2 {
-            margin-bottom: 15px;
-            color: #333;
-            font-size: 28px;
-        }
+{% block content %}
+<style>
+    /* Fundo geral elegante */
+    .painel-bg {
+        background: linear-gradient(#F5F6FA, #0066ff);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding-top: 60px;
+        font-family: "Inter", sans-serif;
+    }
 
-        p {
-            color: #666;
-            font-size: 16px;
-            margin-bottom: 25px;
-        }
+    /* Card central */
+    .painel {
+        background-color: white;
+        max-width: 600px;
+        margin: 60px auto;
+        padding: 40px 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        text-align: center;
+    }
 
-        .opcoes {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+    .painel h2 {
+        color: #0A3D62;
+        font-weight: 700;
+    }
 
-        .opcoes a {
-            background-color: #4a63e7;
-            color: white;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 16px;
-            transition: background 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    .painel p {
+        color: #1B1B1B;
+        margin-bottom: 25px;
+    }
 
-        .opcoes a:hover {
-            background-color: #3743a4;
-        }
+    /* Botões */
+    .opcoes {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
 
-        .emoji {
-            margin-right: 8px;
-        }
-    </style>
-</head>
-<body>
+    .opcoes a {
+        background-color: #3C40C6;
+        color: white;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .opcoes a:hover {
+        background-color: #182C61;
+        transform: translateY(-2px);
+    }
+</style>
+
+
+<div class="painel-bg">
     <div class="painel">
         <h2>Olá, {{ usuario.username }} 👋</h2>
         <p>Bem-vindo ao painel da sua loja de roupas.</p>
 
         <div class="opcoes">
             <a href="{% url 'cadastrar_roupa' %}">Cadastrar nova roupa</a>
-            <a href="{% url 'ver_roupas' %}"><span class="emoji">📦</span> Ver roupas cadastradas</a>
-            <a href="{% url 'fazer_pedido' %}" class="btn btn-primary">🛒 Fazer Pedido</a>
-            <a href="{% url 'ver_pedidos' %}"><span class="emoji">🛒</span> Ver pedidos</a>
-            <a href="/logout/"><span class="emoji">🔓</span> Sair</a>
+            <a href="{% url 'ver_roupas' %}">📦 Ver roupas cadastradas</a>
+            <a href="{% url 'fazer_pedido' %}">🛒 Fazer Pedido</a>
+            <a href="{% url 'ver_pedidos' %}">🛒 Ver pedidos</a>
+            <a href="/logout/">🔓 Sair</a>
         </div>
     </div>
-</body>
-</html>
+</div>
+
+
+{% endblock %}
+
