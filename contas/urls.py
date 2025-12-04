@@ -15,7 +15,7 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path('cadastro/', views.cadastro_view, name='cadastro'),
     path('painel/', views.painel_view, name='painel'),
-    path('', views.home, name='home'),
+    path('', views.login_view, name='home'),
 
      # reset de senha
     path('esqueceu-senha/', MinhaPasswordResetView.as_view(), name='esqueceu_senha'),

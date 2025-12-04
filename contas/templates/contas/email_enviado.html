@@ -1,43 +1,99 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Email enviado</title>
-    <style>
-        body {
-            background: #1e90ff;
-            display: flex;
-            height: 100vh;
-            align-items: center;
-            justify-content: center;
-            font-family: Arial, sans-serif;
-        }
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 12px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        a {
-            display: inline-block;
-            margin-top: 15px;
-            text-decoration: none;
-            color: #007bff;
-        }
-    </style>
-</head>
-<body>
+{% extends 'contas/base.html' %}
+{% load static %}
+
+{% block title %}Email enviado{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(#F5F6FA, #0066ff);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .page-email {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+        padding: 40px 0;
+    }
+
+    .card {
+        background: #0A192F;
+        padding: 35px;
+        width: 420px;
+        border-radius: 18px;
+        box-shadow: 0 25px 55px rgba(0,0,0,0.6);
+        border: 1px solid rgba(100,255,218,0.15);
+        text-align: center;
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card h2 {
+        color: #64FFDA;
+        font-size: 26px;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .card p {
+        color: #E6F1FF;
+        font-size: 16px;
+        margin-top: 10px;
+    }
+
+    a.email-return {
+        display: inline-block;
+        margin-top: 22px;
+        padding: 10px 15px;
+        background: transparent;
+        border: 1px solid #64FFDA;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: bold;
+        color: #64FFDA;
+        transition: 0.3s;
+    }
+
+    a.email-return:hover {
+        background: #64FFDA;
+        color: #0A192F;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(100,255,218,0.4);
+    }
+
+    .dev-link {
+        color: #ff6b6b;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .reset-dev a {
+        color: #64FFDA;
+        text-decoration: underline;
+    }
+</style>
+
+<div class="page-email">
     <div class="card">
         <h2>Verifique seu e-mail 📧</h2>
+
         {% if reset_link %}
-            <p style="margin-top: 20px; color: red;">[Desenvolvimento] Link de redefinição:</p>
-            <a href="{{ reset_link }}">{{ reset_link }}</a>
+            <p class="dev-link">[Desenvolvimento] Link de redefinição:</p>
+            <p class="reset-dev">
+                <a href="{{ reset_link }}">{{ reset_link }}</a>
+            </p>
         {% endif %}
 
         <p>Se o e-mail informado estiver cadastrado, enviamos um link para redefinir sua senha.</p>
-        <a href="{% url 'login' %}">Voltar ao login</a>
-    </div>
-</body>
-</html>
 
+        <a href="{% url 'login' %}" class="email-return">Voltar ao login</a>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,110 +1,108 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Esqueceu a Senha</title>
+{% extends 'contas/base.html' %}
+{% load static %}
 
-    <style>
-    body {
-        background: linear-gradient(#F5F6FA, #0066ff);
-        font-family: 'Poppins', sans-serif;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        margin: 0;
-        padding: 10px;
-    }
+{% block title %}Esqueceu a Senha{% endblock %}
 
-    .container {
-        background: #0A192F;
-        padding: 35px;
-        width: 360px;
-        border-radius: 18px;
-        box-shadow: 0 25px 55px rgba(0,0,0,0.6);
-        border: 1px solid rgba(100,255,218,0.15);
-        text-align: center;
-        animation: fadeIn 0.5s ease-in-out;
-    }
+{% block content %}
+<style>
+.page-forgot {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 40px 0;
+    background: linear-gradient(#F5F6FA, #0066ff);
+    font-family: 'Poppins', sans-serif;
+}
 
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(-12px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
+.container-forgot {
+    background: #0A192F;
+    padding: 35px;
+    width: 360px;
+    border-radius: 18px;
+    box-shadow: 0 25px 55px rgba(0,0,0,0.6);
+    border: 1px solid rgba(100,255,218,0.15);
+    text-align: center;
+    animation: fadeIn 0.5s ease-in-out;
+}
 
-    h2 {
-        color: #64FFDA;
-        margin-bottom: 18px;
-        font-size: 26px;
-        font-weight: 600;
-        letter-spacing: 1px;
-    }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
 
-    input[type="email"] {
-        width: 100%;
-        padding: 12px;
-        border-radius: 12px;
-        border: 1px solid rgba(255,255,255,0.15);
-        margin-top: 12px;
-        background: rgba(255,255,255,0.08);
-        font-size: 15px;
-        color: #E6F1FF;
-        outline: none;
-        transition: 0.25s;
-    }
+.container-forgot h2 {
+    color: #64FFDA;
+    margin-bottom: 18px;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
 
-    input[type="email"]:focus {
-        border-color: #64FFDA;
-        box-shadow: 0 0 10px rgba(100,255,218,0.45);
-        background: rgba(255,255,255,0.12);
-    }
+.container-forgot input[type="email"] {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    margin-top: 12px;
+    background: rgba(255,255,255,0.08);
+    font-size: 15px;
+    color: #E6F1FF;
+    outline: none;
+    transition: 0.25s;
+}
 
-    button {
-        width: 100%;
-        padding: 13px;
-        margin-top: 18px;
-        border: none;
-        border-radius: 12px;
-        background: #64FFDA;
-        color: #0A192F;
-        font-size: 17px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: 0.3s;
-    }
+.container-forgot input[type="email"]:focus {
+    border-color: #64FFDA;
+    box-shadow: 0 0 10px rgba(100,255,218,0.45);
+    background: rgba(255,255,255,0.12);
+}
 
-    button:hover {
-        background: #49dcb8;
-        transform: translateY(-3px);
-        box-shadow: 0 6px 15px rgba(100,255,218,0.4);
-    }
+.container-forgot button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 12px;
+    background: #64FFDA;
+    color: #0A192F;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
 
-    .voltar {
-        display: block;
-        margin-top: 22px;
-        padding: 10px;
-        background: transparent;
-        border: 1px solid #64FFDA;
-        border-radius: 10px;
-        text-decoration: none;
-        font-weight: bold;
-        color: #64FFDA;
-        transition: 0.3s;
-    }
+.container-forgot button:hover {
+    background: #49dcb8;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(100,255,218,0.4);
+}
 
-    .voltar:hover {
-        background: #64FFDA;
-        color: #0A192F;
-        transform: translateY(-3px);
-        box-shadow: 0 6px 15px rgba(100,255,218,0.4);
-    }
+.voltar {
+    display: block;
+    margin-top: 22px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid #64FFDA;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #64FFDA;
+    transition: 0.3s;
+}
+
+.voltar:hover {
+    background: #64FFDA;
+    color: #0A192F;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(100,255,218,0.4);
+}
 </style>
 
-
-</head>
-<body>
-    <div class="container">
+<div class="page-forgot">
+    <div class="container-forgot">
         <h2>Esqueceu a senha?</h2>
+
         <form method="POST">
             {% csrf_token %}
             <input type="email" name="email" placeholder="Seu e-mail" required>
@@ -112,5 +110,6 @@
             <a class="voltar" href="{% url 'painel' %}">⬅ Voltar ao painel</a>
         </form>
     </div>
-</body>
-</html>
+</div>
+
+{% endblock %}

@@ -1,56 +1,141 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Redefinir senha</title>
-    <style>
-        body {
-            font-family: Arial;
-            background-color: #0066ff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        form {
-            background-color: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            width: 300px;
-        }
-        input {
-            display: block;
-            margin-top: 10px;
-            width: 100%;
-            padding: 8px;
-        }
-        button {
-            background-color: #28a745;
-            color: white;
-            margin-top: 15px;
-            border: none;
-            padding: 10px;
-            width: 100%;
-        }
-    </style>
-</head>
-<body>
-    <form method="post">
-        {% csrf_token %}
+{% extends 'contas/base.html' %}
+{% load static %}
+
+{% block title %}Redefinir Senha{% endblock %}
+
+{% block content %}
+
+<style>
+.page-reset {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 40px 0;
+    background: linear-gradient(#F5F6FA, #0066ff);
+    font-family: 'Poppins', sans-serif;
+}
+
+.card-reset {
+    background: #0A192F;
+    padding: 35px;
+    width: 380px;
+    border-radius: 18px;
+    box-shadow: 0 25px 55px rgba(0,0,0,0.6);
+    border: 1px solid rgba(100,255,218,0.15);
+    animation: fadeIn 0.5s ease-in-out;
+    text-align: center;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-reset h2 {
+    color: #64FFDA;
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+
+.card-reset input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    margin-top: 12px;
+    background: rgba(255,255,255,0.08);
+    font-size: 15px;
+    color: #E6F1FF;
+    outline: none;
+    transition: 0.25s;
+}
+
+.card-reset input:focus {
+    border-color: #64FFDA;
+    box-shadow: 0 0 10px rgba(100,255,218,0.45);
+    background: rgba(255,255,255,0.12);
+}
+.btn-reset {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 12px;
+    background: #64FFDA;
+    color: #0A192F;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-reset:hover {
+    background: #49dcb8;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(100,255,218,0.4);
+}
+
+.btn-voltar {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    border-radius: 12px;
+    text-align: center;
+    background: #64FFDA;
+    color: #0A192F;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.btn-voltar:hover {
+    background: #49dcb8;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(100,255,218,0.4);
+}
+
+.msg-box {
+    color: #ff6b6b;
+    margin-top: 10px;
+    font-size: 14px;
+    text-align: left;
+}
+</style>
+
+<div class="page-reset">
+    <div class="card-reset">
+
         <h2>Redefinir Senha</h2>
-        <input type="password" name="nova_senha" placeholder="Nova senha" required>
-        <input type="password" name="confirmar_senha" placeholder="Confirmar senha" required>
-        <button type="submit">Alterar senha</button>
-        {% if messages %}
-            <ul>
-                {% for message in messages %}
-                    <li>{{ message }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-    </form>
-</body>
-</html>
 
+        <form method="post">
+            {% csrf_token %}
 
+            <input type="password" name="nova_senha" placeholder="Nova senha" required>
+            <input type="password" name="confirmar_senha" placeholder="Confirmar senha" required>
+
+            <button type="submit" class="btn-reset">Alterar senha</button>
+
+            <a href="{% url 'painel' %}" class="btn-voltar">Voltar Ao Painel</a>
+
+            {% if messages %}
+            <div class="msg-box">
+                <ul>
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% endblock %}
